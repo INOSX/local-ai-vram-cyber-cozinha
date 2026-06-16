@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRAM é a Bancada da Cozinha | Mira</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mira-primary: #FF904D;
+      --mira-bg: #000000;
+      --mira-text: #ffffff;
+      --mira-text-soft: rgba(255, 255, 255, 0.70);
+      --mira-text-softer: rgba(255, 255, 255, 0.50);
+      --mira-card-bg: rgba(255, 255, 255, 0.055);
+      --mira-card-border: rgba(255, 255, 255, 0.12);
+      --mira-glow-soft: rgba(255, 144, 77, 0.15);
+      --mira-glow-strong: rgba(255, 144, 77, 0.28);
+      --mira-cyan: #5FE7FF;
+      --mira-lime: #9CFFB1;
+      --mira-purple: #B58CFF;
+      --mira-accent-2: #FFC766;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #000000;
+      color: var(--mira-text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(95, 231, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 144, 77, 0.045) 1px, transparent 1px),
+        radial-gradient(circle at 20% 20%, rgba(255, 144, 77, 0.12), transparent 24%),
+        radial-gradient(circle at 80% 70%, rgba(95, 231, 255, 0.10), transparent 28%);
+      background-size: 58px 58px, 58px 58px, 100% 100%, 100% 100%;
+      opacity: 0.85;
+      z-index: -2;
+    }
+
+    .primary-color { color: var(--mira-primary); }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.035));
+      border: 1px solid var(--mira-card-border);
+      box-shadow: 0 18px 54px rgba(0, 0, 0, 0.55), 0 10px 30px var(--mira-glow-soft);
+      backdrop-filter: blur(10px);
+      border-radius: 8px;
+    }
+
+    #reading-progress,
+    #mira-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 9999;
+      background: linear-gradient(90deg, var(--mira-primary), var(--mira-cyan), var(--mira-primary));
+      background-size: 220% 100%;
+      animation: scanGradient 3s linear infinite;
+      box-shadow: 0 0 14px var(--mira-glow-strong);
+    }
+
+    #mira-progress { opacity: 0; pointer-events: none; }
+
+    #next-card,
+    #mira-next {
+      position: fixed;
+      right: 28px;
+      bottom: 28px;
+      z-index: 9998;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--mira-primary);
+      color: #000000;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 30px var(--mira-glow-strong);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: 0.25s ease;
+    }
+
+    #mira-next { display: none; }
+    #next-card.visible { opacity: 1; transform: translateY(0); }
+    #next-card:hover { transform: translateY(-4px) scale(1.06); }
+
+    header {
+      min-height: 100vh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px;
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.5;
+      filter: saturate(1.2) contrast(1.1);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.62), rgba(0,0,0,0.82) 58%, #000000);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: min(980px, 100%);
+      text-align: center;
+    }
+
+    .deck-logo {
+      width: 148px;
+      height: auto;
+      margin: 0 auto 28px;
+      filter: drop-shadow(0 0 22px rgba(255, 144, 77, 0.45));
+    }
+
+    .hero-kicker,
+    .slide-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border: 1px solid rgba(255, 144, 77, 0.34);
+      background: rgba(255, 144, 77, 0.10);
+      color: rgba(255,255,255,0.78);
+      border-radius: 9999px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    h1 {
+      font-size: clamp(46px, 8vw, 94px);
+      line-height: 0.92;
+      font-weight: 900;
+      letter-spacing: 0;
+      margin: 28px 0 24px;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      margin: 0 auto;
+      color: var(--mira-text-soft);
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height: 1.45;
+    }
+
+    .hero-actions {
+      margin-top: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-actions button,
+    .hero-actions span {
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 9999px;
+      padding: 12px 18px;
+      color: #ffffff;
+      background: rgba(255,255,255,0.06);
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      font-weight: 800;
+    }
+
+    .hero-actions button {
+      background: var(--mira-primary);
+      color: #000000;
+      border-color: transparent;
+      cursor: pointer;
+    }
+
+    .deck-main { padding-bottom: 24vh; }
+
+    .slide-heading {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .slide-heading h2 {
+      margin: 12px 0 8px;
+      letter-spacing: 0;
+    }
+
+    .slide-subtitle {
+      color: var(--mira-text-soft);
+      font-size: 18px;
+      line-height: 1.45;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .card-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .toolbar-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--mira-primary);
+      background: rgba(255, 144, 77, 0.12);
+      border: 1px solid rgba(255, 144, 77, 0.28);
+    }
+
+    .toolbar-title strong {
+      display: block;
+      font-size: 15px;
+      color: #ffffff;
+    }
+
+    .toolbar-title small {
+      color: var(--mira-text-softer);
+      font-size: 12px;
+    }
+
+    .replay-btn {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.055);
+      color: var(--mira-text-soft);
+      border-radius: 9999px;
+      padding: 8px 13px;
+      display: inline-flex;
+      gap: 7px;
+      align-items: center;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .anim-stage {
+      width: 100%;
+      min-height: clamp(350px, 50vh, 520px);
+      height: clamp(350px, 50vh, 520px);
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 144, 77, 0.08), transparent 60%),
+        linear-gradient(135deg, rgba(95,231,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .data-pill {
+      min-height: 54px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.82);
+      font-size: 13px;
+      font-weight: 800;
+      animation: pillPulse 3.4s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    .cyber-stage {
+      isolation: isolate;
+    }
+
+    .cyber-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, transparent 0 48%, rgba(95,231,255,0.10) 50%, transparent 52%),
+        linear-gradient(0deg, transparent 0 48%, rgba(255,144,77,0.12) 50%, transparent 52%);
+      background-size: 120px 120px;
+      animation: gridDrift 12s linear infinite;
+      opacity: 0.45;
+    }
+
+    .chef-core {
+      position: absolute;
+      left: 50%;
+      top: 28%;
+      transform: translate(-50%, -50%);
+      width: 86px;
+      height: 86px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      color: var(--mira-primary);
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255, 144, 77, 0.42);
+      box-shadow: 0 0 38px rgba(255, 144, 77, 0.30);
+      animation: chefBreathe 2.6s ease-in-out infinite;
+      z-index: 3;
+    }
+
+    .holo-counter {
+      position: absolute;
+      left: 50%;
+      bottom: 24%;
+      transform: translateX(-50%) perspective(500px) rotateX(58deg);
+      width: min(680px, 84%);
+      height: 150px;
+      border-radius: 12px;
+      border: 2px solid rgba(95, 231, 255, 0.45);
+      background: linear-gradient(90deg, rgba(95,231,255,0.10), rgba(255,144,77,0.16), rgba(95,231,255,0.10));
+      box-shadow: 0 0 42px rgba(95,231,255,0.22), inset 0 0 28px rgba(255,144,77,0.10);
+      z-index: 2;
+    }
+
+    .holo-counter span {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%) rotateX(-58deg);
+      color: #ffffff;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: clamp(16px, 2.3vw, 28px);
+      white-space: nowrap;
+      text-shadow: 0 0 18px rgba(255, 144, 77, 0.55);
+    }
+
+    .counter-scan {
+      position: absolute;
+      inset: 8px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+      transform: translateX(-80%);
+      animation: counterScan 2.7s ease-in-out infinite;
+    }
+
+    .recipe-stack {
+      position: absolute;
+      left: 13%;
+      bottom: 29%;
+      width: 120px;
+      height: 150px;
+      z-index: 4;
+      animation: recipeFloat 3.2s ease-in-out infinite;
+    }
+
+    .recipe-stack b {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,144,77,0.12));
+      transform: rotate(var(--r)) translate(var(--x), var(--y));
+    }
+
+    .recipe-stack b:nth-child(1) { --r: -10deg; --x: 0; --y: 0; }
+    .recipe-stack b:nth-child(2) { --r: 4deg; --x: 18px; --y: 14px; }
+    .recipe-stack b:nth-child(3) { --r: 14deg; --x: 36px; --y: 28px; }
+
+    .dish-stack {
+      position: absolute;
+      right: 14%;
+      bottom: 30%;
+      width: 136px;
+      height: 130px;
+      z-index: 4;
+    }
+
+    .dish-stack i {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.22);
+      background: rgba(95,231,255,0.10);
+      animation: dishWobble 2.4s ease-in-out infinite;
+    }
+
+    .dish-stack i:nth-child(1) { bottom: 0; animation-delay: 0s; }
+    .dish-stack i:nth-child(2) { bottom: 24px; animation-delay: 0.14s; }
+    .dish-stack i:nth-child(3) { bottom: 48px; animation-delay: 0.28s; }
+    .dish-stack i:nth-child(4) { bottom: 72px; animation-delay: 0.42s; }
+
+    .memory-route {
+      position: absolute;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--mira-primary), transparent);
+      border-radius: 999px;
+      z-index: 1;
+      animation: flowPulse 1.9s linear infinite;
+    }
+
+    .route-fast {
+      left: 24%;
+      right: 24%;
+      top: 53%;
+    }
+
+    .route-slow {
+      left: 7%;
+      right: 7%;
+      bottom: 12%;
+      background: linear-gradient(90deg, transparent, var(--mira-cyan), transparent);
+      animation-duration: 4.8s;
+      opacity: 0.55;
+    }
+
+    .cyber-overflow .dish-stack i,
+    .cyber-dishes .dish-stack i,
+    .cyber-warning .dish-stack i {
+      border-color: rgba(255, 100, 100, 0.45);
+      background: rgba(255, 100, 100, 0.12);
+    }
+
+    .cyber-compression .recipe-stack {
+      transform: scale(0.72);
+    }
+
+    .cyber-garage .holo-counter {
+      width: min(420px, 70%);
+      border-color: rgba(156,255,177,0.36);
+    }
+
+    .metric-grid,
+    .comparison-grid,
+    .flow-line,
+    .tier-kitchen,
+    .table-shell {
+      height: 100%;
+      min-height: 350px;
+      display: grid;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      padding: 24px;
+    }
+
+    .metric-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .metric-panel {
+      min-height: 230px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.30);
+      position: relative;
+      overflow: hidden;
+      animation: panelLift 3.8s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    .metric-ring {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      opacity: 0.32;
+      animation: ringSpin 6s linear infinite;
+    }
+
+    .metric-ring circle {
+      fill: none;
+      stroke: var(--mira-primary);
+      stroke-width: 3;
+      stroke-dasharray: 80 180;
+      stroke-linecap: round;
+    }
+
+    .metric-value {
+      display: block;
+      color: var(--mira-primary);
+      font-size: clamp(44px, 7vw, 76px);
+      font-weight: 900;
+      z-index: 1;
+    }
+
+    .metric-panel span {
+      color: var(--mira-text-soft);
+      font-weight: 800;
+      z-index: 1;
+      padding: 0 14px;
+    }
+
+    .comparison-grid {
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+    }
+
+    .compare-panel {
+      min-height: 270px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.10);
+      padding: 26px;
+      background: rgba(0,0,0,0.30);
+      animation: panelLift 4s ease-in-out infinite;
+    }
+
+    .compare-right { animation-delay: 1.5s; }
+
+    .compare-panel small {
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--mira-primary);
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .compare-panel p {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--mira-text-soft);
+      margin: 12px 0;
+      font-weight: 750;
+    }
+
+    .versus-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      align-self: center;
+      background: var(--mira-primary);
+      color: #000000;
+      font-weight: 900;
+      box-shadow: 0 0 34px var(--mira-glow-strong);
+      animation: chefBreathe 2.5s ease-in-out infinite;
+    }
+
+    .table-shell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    table {
+      width: min(840px, 100%);
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.34);
+    }
+
+    th,
+    td {
+      padding: 17px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      text-align: left;
+    }
+
+    th {
+      color: #000000;
+      background: var(--mira-primary);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    td {
+      color: rgba(255,255,255,0.82);
+      font-weight: 750;
+    }
+
+    .flow-line {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .flow-line::before {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 50%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--mira-primary), var(--mira-cyan), transparent);
+      animation: flowPulse 2.2s linear infinite;
+    }
+
+    .flow-node {
+      position: relative;
+      z-index: 2;
+      min-height: 190px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.55);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+      animation: panelLift 4s ease-in-out infinite;
+      animation-delay: var(--delay);
+    }
+
+    .flow-node span {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--mira-primary);
+      color: #000000;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .flow-node strong {
+      color: #ffffff;
+      font-size: 18px;
+    }
+
+    .tier-kitchen {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .tier-counter {
+      min-height: 260px;
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.18)),
+        radial-gradient(circle at 50% 78%, rgba(255,144,77,0.16), transparent 46%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      animation: panelLift 4.2s ease-in-out infinite;
+    }
+
+    .tier-counter::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 74px;
+      transform: translateX(-50%) perspective(400px) rotateX(58deg);
+      height: var(--h);
+      width: var(--w);
+      border: 2px solid rgba(95,231,255,0.48);
+      background: rgba(95,231,255,0.08);
+      border-radius: 8px;
+      box-shadow: 0 0 24px rgba(95,231,255,0.22);
+    }
+
+    .tier-counter.small { --w: 44%; --h: 58px; }
+    .tier-counter.medium { --w: 66%; --h: 82px; animation-delay: 0.2s; }
+    .tier-counter.large { --w: 88%; --h: 108px; animation-delay: 0.4s; }
+
+    .tier-counter span {
+      position: relative;
+      z-index: 2;
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow: 0 0 14px rgba(255,144,77,0.55);
+    }
+
+    .speaker-notes {
+      display: none;
+    }
+
+    footer {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 24px;
+      text-align: center;
+    }
+
+    footer p {
+      color: var(--mira-text-soft);
+      max-width: 680px;
+      margin: 18px auto 0;
+      line-height: 1.55;
+    }
+
+    @keyframes scanGradient {
+      from { background-position: 0% 50%; }
+      to { background-position: 220% 50%; }
+    }
+
+    @keyframes gridDrift {
+      from { background-position: 0 0; }
+      to { background-position: 120px 120px; }
+    }
+
+    @keyframes chefBreathe {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 30px rgba(255,144,77,0.24); }
+      50% { transform: translate(-50%, -52%) scale(1.06); box-shadow: 0 0 54px rgba(255,144,77,0.42); }
+    }
+
+    @keyframes counterScan {
+      0% { transform: translateX(-95%); opacity: 0; }
+      18% { opacity: 1; }
+      76% { opacity: 1; }
+      100% { transform: translateX(95%); opacity: 0; }
+    }
+
+    @keyframes recipeFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+    }
+
+    @keyframes dishWobble {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(10px); }
+    }
+
+    @keyframes flowPulse {
+      from { background-position: -240px 0; }
+      to { background-position: 240px 0; }
+    }
+
+    @keyframes pillPulse {
+      0%, 100% { border-color: rgba(255,255,255,0.08); transform: translateY(0); }
+      50% { border-color: rgba(255,144,77,0.36); transform: translateY(-3px); }
+    }
+
+    @keyframes panelLift {
+      0%, 100% { transform: translateY(0); border-color: rgba(255,255,255,0.10); }
+      50% { transform: translateY(-8px); border-color: rgba(255,144,77,0.30); }
+    }
+
+    @keyframes ringSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 820px) {
+      .pill-grid,
+      .metric-grid,
+      .flow-line,
+      .tier-kitchen,
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison-grid .versus-badge {
+        margin: 0 auto;
+      }
+
+      .anim-stage {
+        height: auto;
+        min-height: 620px;
+      }
+
+      .card-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="reading-progress"></div>
+  <div id="mira-progress"></div>
+  <button id="next-card" aria-label="Próximo slide"><i data-lucide="chevron-down" class="w-6 h-6"></i></button>
+  <button id="mira-next" aria-label="Próximo slide Mira"><i data-lucide="chevron-down" class="w-6 h-6"></i></button>
+
+  <header class="slide-section" data-slide="1" data-duration="30">
+    <video autoplay loop muted playsinline class="hero-video opacity-50" style="opacity: 0.5;">
+      <source src="header-bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-content" data-aos="fade-up">
+      <img src="canal_sandeco_logo.png" alt="Canal Sandeco" class="deck-logo">
+      <span class="hero-kicker">Aula completa, local AI sem mistério</span>
+      <h1>VRAM é a <span class="primary-color">bancada</span> da cozinha</h1>
+      <p class="hero-copy">Uma cyber-cozinha para entender GPU, VRAM, RAM, SSD, quantização, tiers de hardware e quando usar local ou cloud.</p>
+      <div class="hero-actions">
+        <button id="header-next-btn" type="button"><i data-lucide="play" class="w-4 h-4"></i>Começar</button>
+        <span><i data-lucide="timer" class="w-4 h-4 primary-color"></i>31 slides, cerca de 15 min</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="deck-main flex flex-col gap-[60vh]">
+    
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="2" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="100">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">A especificação esquecida</p>
+          <h2 class="text-4xl md:text-4xl font-black">VRAM é bancada</h2>
+          <p class="slide-subtitle">Para IA local, espaço importa antes de velocidade.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="kitchen">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="chef-hat" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Mapa mental</strong>
+                <small>Slide 02 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-2-vram-e-bancada">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-2-vram-e-bancada">
+            
+    <div class="cyber-stage cyber-kitchen" data-kind="kitchen">
+      <div class="chef-core"><i data-lucide="chef-hat" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Mapa mental</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>GPU é o chef</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>VRAM é a bancada</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>RAM é o depósito</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>SSD é a despensa</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Comece quebrando a expectativa. Em vez de falar primeiro de velocidade, diga que a experiência com IA local é definida pelo espaço disponível na placa de vídeo.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="3" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="180">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">A cozinha inteira</p>
+          <h2 class="text-4xl md:text-4xl font-black">Cada peça tem função</h2>
+          <p class="slide-subtitle">O setup local vira uma cozinha de restaurante.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="map">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="network" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Cyber-cozinha</strong>
+                <small>Slide 03 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-3-cada-peca-tem-funcao">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-3-cada-peca-tem-funcao">
+            
+    <div class="cyber-stage cyber-map" data-kind="map">
+      <div class="chef-core"><i data-lucide="network" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Cyber-cozinha</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Chef: GPU</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Bancada: VRAM</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Depósito: RAM</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Despensa: SSD</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Estabeleça a metáfora que vai sustentar a aula. O chef faz o trabalho pesado, mas sem bancada suficiente ele perde tempo se deslocando.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="4" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="260">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">O erro comum</p>
+          <h2 class="text-4xl md:text-4xl font-black">Mãos rápidas não bastam</h2>
+          <p class="slide-subtitle">Um chef veloz fica lento se não tiver onde trabalhar.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="comparison">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="scale" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Velocidade contra espaço</strong>
+                <small>Slide 04 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-4-maos-rapidas-nao-bastam">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-4-maos-rapidas-nao-bastam">
+            
+      <div class="comparison-grid">
+        <div class="compare-panel compare-left">
+          <small>Só hand speed</small>
+          <p><i data-lucide="minus" class="w-4 h-4"></i>GPU forte</p><p><i data-lucide="minus" class="w-4 h-4"></i>VRAM curta</p><p><i data-lucide="minus" class="w-4 h-4"></i>Troca constante</p>
+        </div>
+        <div class="versus-badge">VS</div>
+        <div class="compare-panel compare-right">
+          <small>Bancada grande</small>
+          <p><i data-lucide="check" class="w-4 h-4"></i>VRAM ampla</p><p><i data-lucide="check" class="w-4 h-4"></i>Modelo inteiro à mão</p><p><i data-lucide="check" class="w-4 h-4"></i>Fluxo contínuo</p>
+        </div>
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+          </div>
+        </article>
+        <aside class="speaker-notes">Mostre que comprar uma placa pelo nome ou pela velocidade bruta pode ser enganoso. Para agente local, a bancada decide o conforto.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="5" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="340">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Modelo é receita</p>
+          <h2 class="text-4xl md:text-4xl font-black">Receitas ficam enormes</h2>
+          <p class="slide-subtitle">7B significa bilhões de instruções na bancada.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="recipe">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="scroll-text" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Receita digital</strong>
+                <small>Slide 05 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-5-receitas-ficam-enormes">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-5-receitas-ficam-enormes">
+            
+    <div class="cyber-stage cyber-recipe" data-kind="recipe">
+      <div class="chef-core"><i data-lucide="scroll-text" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Receita digital</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>7B: receita grande</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>14B: fichário maior</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>32B: bancada séria</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>70B: quase industrial</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Explique parâmetros como instruções microscópicas. Quanto mais instruções, maior a receita e maior a pressão sobre a VRAM.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="6" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="420">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Quando cabe</p>
+          <h2 class="text-4xl md:text-4xl font-black">Tudo flui na bancada</h2>
+          <p class="slide-subtitle">Chef, receita e ingredientes ficam no mesmo espaço rápido.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="flow">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="workflow" class="w-5 h-5"></i></span>
+              <div>
+                <strong>VRAM cheia, mas saudável</strong>
+                <small>Slide 06 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-6-tudo-flui-na-bancada">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-6-tudo-flui-na-bancada">
+            
+      <div class="flow-line">
+        
+          <div class="flow-node" style="--delay:0s">
+            <span>1</span>
+            <strong>Modelo</strong>
+          </div>
+        
+          <div class="flow-node" style="--delay:0.18s">
+            <span>2</span>
+            <strong>Contexto</strong>
+          </div>
+        
+          <div class="flow-node" style="--delay:0.36s">
+            <span>3</span>
+            <strong>Cálculo</strong>
+          </div>
+        
+          <div class="flow-node" style="--delay:0.54s">
+            <span>4</span>
+            <strong>Resposta</strong>
+          </div>
+        
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+          </div>
+        </article>
+        <aside class="speaker-notes">Quando o modelo cabe na VRAM com espaço para contexto, a GPU trabalha em velocidade plena. O usuário sente respostas contínuas.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="7" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="100">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Quando não cabe</p>
+          <h2 class="text-4xl md:text-4xl font-black">O chef corre ao depósito</h2>
+          <p class="slide-subtitle">A RAM salva o trabalho, mas cobra caro em tempo.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="overflow">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="circle-alert" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Transbordo para RAM</strong>
+                <small>Slide 07 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-7-o-chef-corre-ao-deposito">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-7-o-chef-corre-ao-deposito">
+            
+    <div class="cyber-stage cyber-overflow" data-kind="overflow">
+      <div class="chef-core"><i data-lucide="circle-alert" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Transbordo para RAM</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>VRAM lotada</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>RAM muito mais lenta</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Idas e voltas</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Resposta engasgada</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Visualize o momento do gargalo. O sistema não necessariamente falha, mas começa a buscar memória fora da placa, e isso destrói o ritmo.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="8" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="180">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Sensação prática</p>
+          <h2 class="text-4xl md:text-4xl font-black">Tokens despencam</h2>
+          <p class="slide-subtitle">A experiência pode sair de fluida para quase inutilizável.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="metrics">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="gauge" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Queda de velocidade</strong>
+                <small>Slide 08 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-8-tokens-despencam">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-8-tokens-despencam">
+            
+      <div class="metric-grid">
+        
+          <div class="metric-panel" style="--delay:0s">
+            <svg viewBox="0 0 100 100" class="metric-ring">
+              <circle cx="50" cy="50" r="39"></circle>
+            </svg>
+            <strong class="metric-value" data-count="40">40</strong>
+            <span>tokens/s quando cabe</span>
+          </div>
+        
+          <div class="metric-panel" style="--delay:0.18s">
+            <svg viewBox="0 0 100 100" class="metric-ring">
+              <circle cx="50" cy="50" r="39"></circle>
+            </svg>
+            <strong class="metric-value" data-count="3">3</strong>
+            <span>tokens/s quando transborda</span>
+          </div>
+        
+          <div class="metric-panel" style="--delay:0.36s">
+            <svg viewBox="0 0 100 100" class="metric-ring">
+              <circle cx="50" cy="50" r="39"></circle>
+            </svg>
+            <strong class="metric-value" data-count="13x">13x</strong>
+            <span>diferença percebida</span>
+          </div>
+        
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+          </div>
+        </article>
+        <aside class="speaker-notes">Use os números como ilustração, não como benchmark universal. A mensagem é que a queda pode ser brutal quando o setup passa a depender da memória comum.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="9" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="260">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">A solução parcial</p>
+          <h2 class="text-4xl md:text-4xl font-black">4-bit é taquigrafia</h2>
+          <p class="slide-subtitle">A mesma receita ocupa menos bancada com abreviações.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="compression">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="file-down" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Caderno comprimido</strong>
+                <small>Slide 09 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-9-4-bit-e-taquigrafia">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-9-4-bit-e-taquigrafia">
+            
+    <div class="cyber-stage cyber-compression" data-kind="compression">
+      <div class="chef-core"><i data-lucide="file-down" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Caderno comprimido</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Menos espaço</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Pequena perda de detalhe</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Mais modelos cabem</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Mais conversa sobra</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Traduza quantização sem jargão. É como escrever a mesma receita em um caderno menor. Você economiza espaço e aceita algum trade-off.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="10" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="340">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Cheat sheet</p>
+          <h2 class="text-4xl md:text-4xl font-black">Quanto ocupa?</h2>
+          <p class="slide-subtitle">Tamanhos aproximados em 4-bit para raciocínio rápido.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="table">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="table-2" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Tamanho da receita</strong>
+                <small>Slide 10 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-10-quanto-ocupa">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-10-quanto-ocupa">
+            
+      <div class="table-shell">
+        <table>
+          <thead><tr><th>Modelo</th><th>Bancada</th><th>Leitura rápida</th></tr></thead>
+          <tbody>
+            <tr><td>7B</td><td>5 GB</td><td>entrada confortável</td></tr><tr><td>14B</td><td>10 GB</td><td>meio-termo útil</td></tr><tr><td>32B</td><td>20 GB</td><td>nível sério</td></tr><tr><td>70B</td><td>40 GB</td><td>industrial</td></tr>
+          </tbody>
+        </table>
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+          </div>
+        </article>
+        <aside class="speaker-notes">Deixe claro que são aproximações. O objetivo é dar intuição de bancada, não uma calculadora perfeita.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="11" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="420">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Contexto pesa</p>
+          <h2 class="text-4xl md:text-4xl font-black">Conversa vira louça</h2>
+          <p class="slide-subtitle">Quanto mais tempo de chat, menos espaço livre sobra.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="dishes">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="layers" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Contexto acumulando</strong>
+                <small>Slide 11 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-11-conversa-vira-louca">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-11-conversa-vira-louca">
+            
+    <div class="cyber-stage cyber-dishes" data-kind="dishes">
+      <div class="chef-core"><i data-lucide="layers" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Contexto acumulando</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Histórico cresce</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Pratos ocupam bancada</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Receita perde folga</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>A lentidão aparece depois</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Explique por que um modelo pode começar bem e piorar depois. O contexto da conversa vira louça acumulada ao lado da receita.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="12" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="100">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">A pergunta certa</p>
+          <h2 class="text-4xl md:text-4xl font-black">Qual o tamanho da bancada?</h2>
+          <p class="slide-subtitle">VRAM dita o que cabe, por quanto tempo e com que folga.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="question">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="search" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Pergunta de compra</strong>
+                <small>Slide 12 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-12-qual-o-tamanho-da-bancada">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-12-qual-o-tamanho-da-bancada">
+            
+    <div class="cyber-stage cyber-question" data-kind="question">
+      <div class="chef-core"><i data-lucide="search" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Pergunta de compra</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Não comece pela CPU</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Não comece pelo RGB</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Não olhe só benchmarks de jogos</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Comece pela VRAM</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Reforce a virada conceitual. Para IA local, a pergunta principal é o tamanho da bancada.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="13" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="180">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Orçamento real</p>
+          <h2 class="text-4xl md:text-4xl font-black">Compre a cozinha inteira</h2>
+          <p class="slide-subtitle">A bancada manda, mas o resto evita tropeços.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="map">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="network" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Sistema equilibrado</strong>
+                <small>Slide 13 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-13-compre-a-cozinha-inteira">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-13-compre-a-cozinha-inteira">
+            
+    <div class="cyber-stage cyber-map" data-kind="map">
+      <div class="chef-core"><i data-lucide="network" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Sistema equilibrado</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>CPU decente</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>64 GB RAM como depósito</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>SSD grande como despensa</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Fonte e airflow confiáveis</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Agora que a VRAM está no centro, evite a interpretação errada. O resto continua importante para estabilidade e expansão.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="14" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="260">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Tier 1</p>
+          <h2 class="text-4xl md:text-4xl font-black">Bancada honesta</h2>
+          <p class="slide-subtitle">O começo útil é 12 a 16 GB de VRAM.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="tier">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="blocks" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Cozinha iniciante</strong>
+                <small>Slide 14 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-14-bancada-honesta">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-14-bancada-honesta">
+            
+      <div class="tier-kitchen">
+        <div class="tier-counter small"><span>12 a 16 GB</span></div>
+        <div class="tier-counter medium"><span>24 GB</span></div>
+        <div class="tier-counter large"><span>96 GB+</span></div>
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>7B e 8B rodam confortáveis</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>14B já exige cuidado</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Bom para chat, resumo e coding leve</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Exemplos não são cotação atual</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Apresente o tier inicial como capaz de trabalho real, não brinquedo. Mas retire o peso de recomendação exata de compra.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="15" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="340">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Armadilha comum</p>
+          <h2 class="text-4xl md:text-4xl font-black">8 GB enche rápido</h2>
+          <p class="slide-subtitle">Modelo mais conversa pode ocupar a bancada inteira.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="warning">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="triangle-alert" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Bancada apertada</strong>
+                <small>Slide 15 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-15-8-gb-enche-rapido">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-15-8-gb-enche-rapido">
+            
+    <div class="cyber-stage cyber-warning" data-kind="warning">
+      <div class="chef-core"><i data-lucide="triangle-alert" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Bancada apertada</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Modelo carrega no limite</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Contexto derruba a folga</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Dishes aparecem cedo</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Upgrade vira desejo rápido</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Explique a armadilha das versões com pouca VRAM. Elas podem parecer boas no papel, mas ficam estreitas para IA local moderna.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="16" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="420">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">RAM do sistema</p>
+          <h2 class="text-4xl md:text-4xl font-black">Depósito precisa existir</h2>
+          <p class="slide-subtitle">Ele não substitui VRAM, mas evita que tudo desmorone.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="storage">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="warehouse" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Back room</strong>
+                <small>Slide 16 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-16-deposito-precisa-existir">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-16-deposito-precisa-existir">
+            
+    <div class="cyber-stage cyber-storage" data-kind="storage">
+      <div class="chef-core"><i data-lucide="warehouse" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Back room</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>RAM recebe overflow</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>É maior, porém lenta</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>64 GB dá margem</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Não resolve bancada pequena</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Diferencie RAM e VRAM. RAM ajuda como área de apoio, mas não deve ser confundida com espaço rápido de trabalho da GPU.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="17" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="100">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">SSD</p>
+          <h2 class="text-4xl md:text-4xl font-black">Despensa guarda receitas</h2>
+          <p class="slide-subtitle">Modelos moram no SSD antes de subir para a bancada.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="pantry">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="database" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Pantry digital</strong>
+                <small>Slide 17 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-17-despensa-guarda-receitas">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-17-despensa-guarda-receitas">
+            
+    <div class="cyber-stage cyber-pantry" data-kind="pantry">
+      <div class="chef-core"><i data-lucide="database" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Pantry digital</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Modelos ocupam dezenas de GB</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>2 TB dá conforto</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Carregamento depende do disco</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Depois o trabalho é na VRAM</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Use a despensa para explicar armazenamento. O SSD guarda os modelos, mas não é onde a inferência rápida acontece.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="18" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="180">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Mac</p>
+          <h2 class="text-4xl md:text-4xl font-black">Uma bancada compartilhada</h2>
+          <p class="slide-subtitle">Memória unificada muda a divisão entre GPU e sistema.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="mac">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="monitor" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Unified memory</strong>
+                <small>Slide 18 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-18-uma-bancada-compartilhada">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-18-uma-bancada-compartilhada">
+            
+    <div class="cyber-stage cyber-mac" data-kind="mac">
+      <div class="chef-core"><i data-lucide="monitor" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Unified memory</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>CPU e GPU compartilham</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Menos separação mental</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Mais simples para começar</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Velocidade bruta pode ser menor</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Explique por que Mac parece diferente. Em vez de VRAM dedicada e RAM separada, existe um pool compartilhado.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="19" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="260">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Trade-off</p>
+          <h2 class="text-4xl md:text-4xl font-black">Simplicidade também vale</h2>
+          <p class="slide-subtitle">Mac pode perder em velocidade, mas ganha em atrito baixo.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="comparison">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="scale" class="w-5 h-5"></i></span>
+              <div>
+                <strong>PC dedicado contra Mac</strong>
+                <small>Slide 19 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-19-simplicidade-tambem-vale">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-19-simplicidade-tambem-vale">
+            
+      <div class="comparison-grid">
+        <div class="compare-panel compare-left">
+          <small>PC Nvidia</small>
+          <p><i data-lucide="minus" class="w-4 h-4"></i>Chef mais rápido</p><p><i data-lucide="minus" class="w-4 h-4"></i>VRAM dedicada</p><p><i data-lucide="minus" class="w-4 h-4"></i>Mais montagem</p>
+        </div>
+        <div class="versus-badge">VS</div>
+        <div class="compare-panel compare-right">
+          <small>Mac unificado</small>
+          <p><i data-lucide="check" class="w-4 h-4"></i>Bancada única</p><p><i data-lucide="check" class="w-4 h-4"></i>Menos configuração</p><p><i data-lucide="check" class="w-4 h-4"></i>Silêncio e eficiência</p>
+        </div>
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+          </div>
+        </article>
+        <aside class="speaker-notes">Não transforme em guerra de plataforma. Mostre que há trade-offs reais: velocidade, simplicidade, ruído, energia e custo.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="20" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="340">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Tier 2</p>
+          <h2 class="text-4xl md:text-4xl font-black">Cozinha séria</h2>
+          <p class="slide-subtitle">24 GB de VRAM abre outro tipo de trabalho.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="tier">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="blocks" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Serious local work</strong>
+                <small>Slide 20 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-20-cozinha-seria">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-20-cozinha-seria">
+            
+      <div class="tier-kitchen">
+        <div class="tier-counter small"><span>12 a 16 GB</span></div>
+        <div class="tier-counter medium"><span>24 GB</span></div>
+        <div class="tier-counter large"><span>96 GB+</span></div>
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Agentes com loops</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Documentos maiores</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Modelos 32B quantizados</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Mais conversa sem engasgo</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Mostre o tier intermediário como sweet spot para quem trabalha de verdade com local AI, especialmente agentes e documentos.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="21" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="420">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">O salto</p>
+          <h2 class="text-4xl md:text-4xl font-black">24 GB muda tudo</h2>
+          <p class="slide-subtitle">A bancada deixa de ser só suficiente e vira confortável.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="metrics">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="gauge" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Folga percebida</strong>
+                <small>Slide 21 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-21-24-gb-muda-tudo">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-21-24-gb-muda-tudo">
+            
+      <div class="metric-grid">
+        
+          <div class="metric-panel" style="--delay:0s">
+            <svg viewBox="0 0 100 100" class="metric-ring">
+              <circle cx="50" cy="50" r="39"></circle>
+            </svg>
+            <strong class="metric-value" data-count="16">16</strong>
+            <span>GB, entrada útil</span>
+          </div>
+        
+          <div class="metric-panel" style="--delay:0.18s">
+            <svg viewBox="0 0 100 100" class="metric-ring">
+              <circle cx="50" cy="50" r="39"></circle>
+            </svg>
+            <strong class="metric-value" data-count="24">24</strong>
+            <span>GB, zona séria</span>
+          </div>
+        
+          <div class="metric-panel" style="--delay:0.36s">
+            <svg viewBox="0 0 100 100" class="metric-ring">
+              <circle cx="50" cy="50" r="39"></circle>
+            </svg>
+            <strong class="metric-value" data-count="32B">32B</strong>
+            <span>começa a fazer sentido</span>
+          </div>
+        
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+          </div>
+        </article>
+        <aside class="speaker-notes">O ponto não é venerar um modelo específico de GPU. É mostrar que mais VRAM muda a categoria de uso.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="22" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="100">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Modelos maiores</p>
+          <h2 class="text-4xl md:text-4xl font-black">32B entra no jogo</h2>
+          <p class="slide-subtitle">Mais instruções começam a rivalizar com cloud em tarefas comuns.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="recipe">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="scroll-text" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Receita 32B</strong>
+                <small>Slide 22 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-22-32b-entra-no-jogo">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-22-32b-entra-no-jogo">
+            
+    <div class="cyber-stage cyber-recipe" data-kind="recipe">
+      <div class="chef-core"><i data-lucide="scroll-text" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Receita 32B</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Mais raciocínio</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Mais espaço exigido</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Mais contexto preservado</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Mais cuidado com formato</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Explique que 32B não é mágica, mas já muda a sensação de qualidade em tarefas de programação, análise e automação.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="23" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="180">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Tier 3</p>
+          <h2 class="text-4xl md:text-4xl font-black">Cozinha industrial</h2>
+          <p class="slide-subtitle">O topo só faz sentido quando o workflow exige.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="tier">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="blocks" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Beast mode</strong>
+                <small>Slide 23 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-23-cozinha-industrial">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-23-cozinha-industrial">
+            
+      <div class="tier-kitchen">
+        <div class="tier-counter small"><span>12 a 16 GB</span></div>
+        <div class="tier-counter medium"><span>24 GB</span></div>
+        <div class="tier-counter large"><span>96 GB+</span></div>
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>32B com folga</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Cadeias de agentes longas</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>RAM de apoio grande</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Energia e calor contam</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Traga responsabilidade. Comprar o topo porque parece legal é diferente de precisar de uma cozinha industrial todo dia.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="24" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="260">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">70B</p>
+          <h2 class="text-4xl md:text-4xl font-black">Receita cobre tudo</h2>
+          <p class="slide-subtitle">Modelos enormes deixam pouco espaço para louça.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="overflow">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="circle-alert" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Bancada no limite</strong>
+                <small>Slide 24 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-24-receita-cobre-tudo">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-24-receita-cobre-tudo">
+            
+    <div class="cyber-stage cyber-overflow" data-kind="overflow">
+      <div class="chef-core"><i data-lucide="circle-alert" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Bancada no limite</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Compressão pesada</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Pouca folga para contexto</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Trade-off de velocidade</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Uso experimental</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Mostre 70B como uma operação apertada, mesmo em máquinas boas. A receita quase cobre toda a bancada.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="25" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="340">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Raspberry Pi</p>
+          <h2 class="text-4xl md:text-4xl font-black">Oficina de garagem</h2>
+          <p class="slide-subtitle">Ótimo para experimentos, fraco como cozinha principal.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="garage">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="wrench" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Pequenos projetos</strong>
+                <small>Slide 25 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-25-oficina-de-garagem">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-25-oficina-de-garagem">
+            
+    <div class="cyber-stage cyber-garage" data-kind="garage">
+      <div class="chef-core"><i data-lucide="wrench" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Pequenos projetos</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Edge e automação leve</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Visão computacional simples</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Sandbox e testes</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Não é daily driver para LLM grande</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Mantenha o carinho pelo Pi, mas posicione corretamente. Ele é oficina, não restaurante cheio no horário de pico.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="26" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="420">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Software</p>
+          <h2 class="text-4xl md:text-4xl font-black">Como chamar o chef</h2>
+          <p class="slide-subtitle">Ollama e LM Studio carregam modelos sem drama.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="tools">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="terminal" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Servir modelos</strong>
+                <small>Slide 26 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-26-como-chamar-o-chef">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-26-como-chamar-o-chef">
+            
+    <div class="cyber-stage cyber-tools" data-kind="tools">
+      <div class="chef-core"><i data-lucide="terminal" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Servir modelos</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Ollama: linha de comando</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>LM Studio: interface visual</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Ambos baixam e servem modelos</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Outras ferramentas podem conectar</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Depois do hardware, mostre o lado operacional. O usuário precisa de uma forma simples de baixar, carregar e servir modelos locais.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="27" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="100">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Formato importa</p>
+          <h2 class="text-4xl md:text-4xl font-black">Mesma receita, outra embalagem</h2>
+          <p class="slide-subtitle">GGUF, AWQ e MLX são formatos para players diferentes.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="formats">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="package" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Packaging</strong>
+                <small>Slide 27 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-27-mesma-receita-outra-embalagem">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-27-mesma-receita-outra-embalagem">
+            
+    <div class="cyber-stage cyber-formats" data-kind="formats">
+      <div class="chef-core"><i data-lucide="package" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Packaging</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Mac: GGUF ou MLX</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Nvidia: AWQ pode ajudar</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Formato errado desperdiça velocidade</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Popular não é sempre ideal</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Traduza formatos como embalagem de mídia. O conteúdo pode ser parecido, mas cada player se dá melhor com um pacote.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="28" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="180">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Honestidade</p>
+          <h2 class="text-4xl md:text-4xl font-black">Local não vence tudo</h2>
+          <p class="slide-subtitle">Cloud ainda domina raciocínio pesado de fronteira.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="comparison">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="scale" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Local contra cloud</strong>
+                <small>Slide 28 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-28-local-nao-vence-tudo">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-28-local-nao-vence-tudo">
+            
+      <div class="comparison-grid">
+        <div class="compare-panel compare-left">
+          <small>Local AI</small>
+          <p><i data-lucide="minus" class="w-4 h-4"></i>Privado</p><p><i data-lucide="minus" class="w-4 h-4"></i>Sem custo por token</p><p><i data-lucide="minus" class="w-4 h-4"></i>Offline</p>
+        </div>
+        <div class="versus-badge">VS</div>
+        <div class="compare-panel compare-right">
+          <small>Cloud AI</small>
+          <p><i data-lucide="check" class="w-4 h-4"></i>Modelos maiores</p><p><i data-lucide="check" class="w-4 h-4"></i>Raciocínio pesado</p><p><i data-lucide="check" class="w-4 h-4"></i>Atualizações constantes</p>
+        </div>
+      </div>
+    
+          </div>
+          <div class="pill-grid">
+            
+          </div>
+        </article>
+        <aside class="speaker-notes">Evite vender fantasia. O setup local é poderoso, mas modelos de fronteira ainda têm vantagem em problemas difíceis.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="29" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="260">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Onde local brilha</p>
+          <h2 class="text-4xl md:text-4xl font-black">Privado, previsível, presente</h2>
+          <p class="slide-subtitle">O valor aparece no trabalho diário.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="benefits">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Três forças</strong>
+                <small>Slide 29 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-29-privado-previsivel-presente">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-29-privado-previsivel-presente">
+            
+    <div class="cyber-stage cyber-benefits" data-kind="benefits">
+      <div class="chef-core"><i data-lucide="shield-check" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Três forças</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Dados não saem da máquina</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Sem surpresa na fatura</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Funciona sem internet</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Baixou, fica seu</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Aqui a metáfora sai um pouco da cozinha e prepara a comparação final. Local AI brilha por privacidade, custo e disponibilidade.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="30" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="340">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Modelo mental final</p>
+          <h2 class="text-4xl md:text-4xl font-black">Use os dois</h2>
+          <p class="slide-subtitle">Local é academia em casa, cloud é academia completa.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="hybrid">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="dumbbell" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Setup híbrido</strong>
+                <small>Slide 30 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-30-use-os-dois">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-30-use-os-dois">
+            
+    <div class="cyber-stage cyber-hybrid" data-kind="hybrid">
+      <div class="chef-core"><i data-lucide="dumbbell" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Setup híbrido</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>Local para 80% do dia</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Cloud para peso máximo</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>Privacidade quando importa</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Fronteira quando precisa</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">A recomendação madura é híbrida. Use local para tarefas diárias e cloud quando o peso exigir equipamentos maiores.</aside>
+      </div>
+    </section>
+  
+
+    <section class="slide-section min-h-screen flex flex-col items-center justify-center px-6 py-12" data-slide="31" data-duration="30">
+      <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="420">
+        <div class="slide-heading">
+          <p class="slide-eyebrow">Resumo</p>
+          <h2 class="text-4xl md:text-4xl font-black">Compre bancada</h2>
+          <p class="slide-subtitle">VRAM primeiro, resto da cozinha depois.</p>
+        </div>
+        <article class="glass-card p-8 md:p-10 relative overflow-hidden" data-template="closing">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <span class="toolbar-icon"><i data-lucide="badge-check" class="w-5 h-5"></i></span>
+              <div>
+                <strong>Fechamento</strong>
+                <small>Slide 31 de 31</small>
+              </div>
+            </div>
+            <button class="replay-btn" type="button" data-replay="stage-31-compre-bancada">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Replay
+            </button>
+          </div>
+          <!-- @MIRA:SIZE 3/10 -->
+          <div class="visual-wrap anim-stage" id="stage-31-compre-bancada">
+            
+    <div class="cyber-stage cyber-closing" data-kind="closing">
+      <div class="chef-core"><i data-lucide="badge-check" class="w-9 h-9"></i></div>
+      <div class="holo-counter">
+        <span>Fechamento</span>
+        <div class="counter-scan"></div>
+      </div>
+      <div class="recipe-stack">
+        <b></b><b></b><b></b>
+      </div>
+      <div class="dish-stack">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="memory-route route-fast"></div>
+      <div class="memory-route route-slow"></div>
+    </div>
+  
+          </div>
+          <div class="pill-grid">
+            
+    <div class="data-pill" style="--delay:0s">
+      <i data-lucide="cpu" class="w-4 h-4 primary-color"></i>
+      <span>VRAM define o que cabe</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.14s">
+      <i data-lucide="memory-stick" class="w-4 h-4 primary-color"></i>
+      <span>Contexto também ocupa espaço</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.28s">
+      <i data-lucide="database" class="w-4 h-4 primary-color"></i>
+      <span>4-bit compra folga</span>
+    </div>
+  
+    <div class="data-pill" style="--delay:0.42000000000000004s">
+      <i data-lucide="zap" class="w-4 h-4 primary-color"></i>
+      <span>Hardware é exemplo, não cotação</span>
+    </div>
+  
+          </div>
+        </article>
+        <aside class="speaker-notes">Feche com a frase memorável. Comprar só velocidade é comprar mãos rápidas sem bancada. A aula deve deixar o usuário com essa imagem.</aside>
+      </div>
+    </section>
+  
+  </main>
+
+  <footer>
+    <div class="w-full max-w-5xl">
+      <img src="canal_sandeco_logo.png" alt="Canal Sandeco" class="deck-logo">
+      <h2 class="text-4xl md:text-4xl font-black">Feito com Mira</h2>
+      <p>Hardware, preços e modelos citados são exemplos conceituais do roteiro. Antes de comprar, confira disponibilidade, preço local e requisitos dos modelos que você pretende rodar.</p>
+    </div>
+  </footer>
+
+  <script>
+    function setupFullScreenWrappers() {
+      document.querySelectorAll('.slide-section').forEach(function(section) {
+        section.style.minHeight = '100vh';
+      });
+    }
+
+    AOS.init({ duration: 720, once: false, mirror: true });
+    lucide.createIcons();
+    setupFullScreenWrappers();
+
+    document.querySelectorAll('.replay-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var target = document.getElementById(btn.dataset.replay);
+        if (!target) return;
+        target.classList.remove('replay-pulse');
+        void target.offsetWidth;
+        target.classList.add('replay-pulse');
+        setTimeout(function() { target.classList.remove('replay-pulse'); }, 900);
+      });
+    });
+
+    var style = document.createElement('style');
+    style.textContent = '.replay-pulse{outline:2px solid rgba(255,144,77,.7);box-shadow:0 0 38px rgba(255,144,77,.38) inset}';
+    document.head.appendChild(style);
+
+    var sections = Array.prototype.slice.call(document.querySelectorAll('header.slide-section, main > section.slide-section'));
+    var progress = document.getElementById('reading-progress');
+    var miraProgress = document.getElementById('mira-progress');
+    var nextBtn = document.getElementById('next-card');
+    var headerBtn = document.getElementById('header-next-btn');
+
+    function currentIndex() {
+      var y = window.scrollY + window.innerHeight * 0.36;
+      var idx = 0;
+      sections.forEach(function(section, i) {
+        if (section.offsetTop <= y) idx = i;
+      });
+      return idx;
+    }
+
+    function goTo(index) {
+      var clamped = Math.max(0, Math.min(sections.length - 1, index));
+      sections[clamped].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function atBottom() {
+      return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 90;
+    }
+
+    function updateNav() {
+      var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
+      progress.style.width = pct + '%';
+      miraProgress.style.width = pct + '%';
+      nextBtn.classList.toggle('visible', window.scrollY > 260);
+      nextBtn.innerHTML = atBottom() ? '<i data-lucide="chevron-up" class="w-6 h-6"></i>' : '<i data-lucide="chevron-down" class="w-6 h-6"></i>';
+      lucide.createIcons();
+    }
+
+    window.addEventListener('scroll', updateNav, { passive: true });
+    window.addEventListener('resize', updateNav);
+    nextBtn.addEventListener('click', function() {
+      if (atBottom()) window.scrollTo({ top: 0, behavior: 'smooth' });
+      else goTo(currentIndex() + 1);
+    });
+    headerBtn.addEventListener('click', function() { goTo(1); });
+
+    document.addEventListener('keydown', function(e) {
+      if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) {
+        e.preventDefault();
+        goTo(currentIndex() + 1);
+      }
+      if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+        e.preventDefault();
+        goTo(currentIndex() - 1);
+      }
+      if (e.key === 'Home') {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (e.key === 'End') {
+        e.preventDefault();
+        goTo(sections.length - 1);
+      }
+      if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+    });
+
+    if (window.d3) {
+      d3.selectAll('.cyber-stage').each(function(_, i) {
+        var stage = d3.select(this);
+        var width = 1280;
+        var height = 720;
+        var svg = stage.append('svg')
+          .attr('viewBox', '0 0 ' + width + ' ' + height)
+          .attr('preserveAspectRatio', 'xMidYMid slice')
+          .style('position', 'absolute')
+          .style('inset', '0')
+          .style('z-index', '0')
+          .style('opacity', '0.54');
+
+        var points = d3.range(22).map(function(d) {
+          return {
+            x: 80 + Math.random() * (width - 160),
+            y: 80 + Math.random() * (height - 160),
+            r: 1.8 + Math.random() * 3.5,
+            speed: 0.004 + Math.random() * 0.008,
+            phase: Math.random() * Math.PI * 2
+          };
+        });
+
+        svg.selectAll('line').data(points.slice(0, 12)).join('line')
+          .attr('x1', function(d) { return d.x; })
+          .attr('y1', function(d) { return d.y; })
+          .attr('x2', function(d, idx) { return points[(idx + 5) % points.length].x; })
+          .attr('y2', function(d, idx) { return points[(idx + 5) % points.length].y; })
+          .attr('stroke', idx => idx % 2 ? 'rgba(95,231,255,0.24)' : 'rgba(255,144,77,0.24)')
+          .attr('stroke-width', 1)
+          .attr('stroke-dasharray', '5 10');
+
+        var dots = svg.selectAll('circle').data(points).join('circle')
+          .attr('r', function(d) { return d.r; })
+          .attr('fill', function(_, idx) { return idx % 3 === 0 ? '#FF904D' : '#5FE7FF'; });
+
+        d3.timer(function(t) {
+          dots
+            .attr('cx', function(d) { return d.x + Math.cos(t * d.speed + d.phase) * 16; })
+            .attr('cy', function(d) { return d.y + Math.sin(t * d.speed + d.phase) * 12; })
+            .attr('opacity', function(_, idx) { return 0.34 + 0.22 * Math.sin(t * 0.002 + idx); });
+        });
+      });
+    }
+
+    updateNav();
+  </script>
+</body>
+</html>

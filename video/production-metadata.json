@@ -1,0 +1,259 @@
+{
+    "title":  "VRAM Ã© a Bancada da Cozinha",
+    "language":  "pt-BR",
+    "resolution":  "1280x720",
+    "generatedAt":  "2026-06-16T17:19:44.2925326Z",
+    "durationSeconds":  522.603,
+    "finalVideo":  "vram-bancada-cozinha-ptbr-1280x720.mp4",
+    "subtitles":  "vram-bancada-cozinha-ptbr.srt",
+    "segments":  [
+                     {
+                         "slide":  1,
+                         "title":  "VRAM Ã© a bancada da cozinha",
+                         "durationSeconds":  19.505,
+                         "frame":  "frames/slide-01.png",
+                         "audio":  "audio/slide-01.wav",
+                         "clip":  "clips/slide-01.mp4"
+                     },
+                     {
+                         "slide":  2,
+                         "title":  "VRAM Ã© bancada",
+                         "durationSeconds":  16.776,
+                         "frame":  "frames/slide-02.png",
+                         "audio":  "audio/slide-02.wav",
+                         "clip":  "clips/slide-02.mp4"
+                     },
+                     {
+                         "slide":  3,
+                         "title":  "Cada peÃ§a tem funÃ§Ã£o",
+                         "durationSeconds":  21.674,
+                         "frame":  "frames/slide-03.png",
+                         "audio":  "audio/slide-03.wav",
+                         "clip":  "clips/slide-03.mp4"
+                     },
+                     {
+                         "slide":  4,
+                         "title":  "MÃ£os rÃ¡pidas nÃ£o bastam",
+                         "durationSeconds":  20.373,
+                         "frame":  "frames/slide-04.png",
+                         "audio":  "audio/slide-04.wav",
+                         "clip":  "clips/slide-04.mp4"
+                     },
+                     {
+                         "slide":  5,
+                         "title":  "Receitas ficam enormes",
+                         "durationSeconds":  20.196,
+                         "frame":  "frames/slide-05.png",
+                         "audio":  "audio/slide-05.wav",
+                         "clip":  "clips/slide-05.mp4"
+                     },
+                     {
+                         "slide":  6,
+                         "title":  "Tudo flui na bancada",
+                         "durationSeconds":  14.118,
+                         "frame":  "frames/slide-06.png",
+                         "audio":  "audio/slide-06.wav",
+                         "clip":  "clips/slide-06.mp4"
+                     },
+                     {
+                         "slide":  7,
+                         "title":  "O chef corre ao depÃ³sito",
+                         "durationSeconds":  19.489,
+                         "frame":  "frames/slide-07.png",
+                         "audio":  "audio/slide-07.wav",
+                         "clip":  "clips/slide-07.mp4"
+                     },
+                     {
+                         "slide":  8,
+                         "title":  "Tokens despencam",
+                         "durationSeconds":  17.058,
+                         "frame":  "frames/slide-08.png",
+                         "audio":  "audio/slide-08.wav",
+                         "clip":  "clips/slide-08.mp4"
+                     },
+                     {
+                         "slide":  9,
+                         "title":  "4-bit Ã© taquigrafia",
+                         "durationSeconds":  16.235,
+                         "frame":  "frames/slide-09.png",
+                         "audio":  "audio/slide-09.wav",
+                         "clip":  "clips/slide-09.mp4"
+                     },
+                     {
+                         "slide":  10,
+                         "title":  "Quanto ocupa?",
+                         "durationSeconds":  20.303,
+                         "frame":  "frames/slide-10.png",
+                         "audio":  "audio/slide-10.wav",
+                         "clip":  "clips/slide-10.mp4"
+                     },
+                     {
+                         "slide":  11,
+                         "title":  "Conversa vira louÃ§a",
+                         "durationSeconds":  16.771,
+                         "frame":  "frames/slide-11.png",
+                         "audio":  "audio/slide-11.wav",
+                         "clip":  "clips/slide-11.mp4"
+                     },
+                     {
+                         "slide":  12,
+                         "title":  "Qual o tamanho da bancada?",
+                         "durationSeconds":  16.341,
+                         "frame":  "frames/slide-12.png",
+                         "audio":  "audio/slide-12.wav",
+                         "clip":  "clips/slide-12.mp4"
+                     },
+                     {
+                         "slide":  13,
+                         "title":  "Compre a cozinha inteira",
+                         "durationSeconds":  14.794,
+                         "frame":  "frames/slide-13.png",
+                         "audio":  "audio/slide-13.wav",
+                         "clip":  "clips/slide-13.mp4"
+                     },
+                     {
+                         "slide":  14,
+                         "title":  "Bancada honesta",
+                         "durationSeconds":  13.889,
+                         "frame":  "frames/slide-14.png",
+                         "audio":  "audio/slide-14.wav",
+                         "clip":  "clips/slide-14.mp4"
+                     },
+                     {
+                         "slide":  15,
+                         "title":  "8 GB enche rÃ¡pido",
+                         "durationSeconds":  14.433,
+                         "frame":  "frames/slide-15.png",
+                         "audio":  "audio/slide-15.wav",
+                         "clip":  "clips/slide-15.mp4"
+                     },
+                     {
+                         "slide":  16,
+                         "title":  "DepÃ³sito precisa existir",
+                         "durationSeconds":  13.611,
+                         "frame":  "frames/slide-16.png",
+                         "audio":  "audio/slide-16.wav",
+                         "clip":  "clips/slide-16.mp4"
+                     },
+                     {
+                         "slide":  17,
+                         "title":  "Despensa guarda receitas",
+                         "durationSeconds":  14.503,
+                         "frame":  "frames/slide-17.png",
+                         "audio":  "audio/slide-17.wav",
+                         "clip":  "clips/slide-17.mp4"
+                     },
+                     {
+                         "slide":  18,
+                         "title":  "Uma bancada compartilhada",
+                         "durationSeconds":  17.415,
+                         "frame":  "frames/slide-18.png",
+                         "audio":  "audio/slide-18.wav",
+                         "clip":  "clips/slide-18.mp4"
+                     },
+                     {
+                         "slide":  19,
+                         "title":  "Simplicidade tambÃ©m vale",
+                         "durationSeconds":  17.569,
+                         "frame":  "frames/slide-19.png",
+                         "audio":  "audio/slide-19.wav",
+                         "clip":  "clips/slide-19.mp4"
+                     },
+                     {
+                         "slide":  20,
+                         "title":  "Cozinha sÃ©ria",
+                         "durationSeconds":  16.722,
+                         "frame":  "frames/slide-20.png",
+                         "audio":  "audio/slide-20.wav",
+                         "clip":  "clips/slide-20.mp4"
+                     },
+                     {
+                         "slide":  21,
+                         "title":  "24 GB muda tudo",
+                         "durationSeconds":  17.806,
+                         "frame":  "frames/slide-21.png",
+                         "audio":  "audio/slide-21.wav",
+                         "clip":  "clips/slide-21.mp4"
+                     },
+                     {
+                         "slide":  22,
+                         "title":  "32B entra no jogo",
+                         "durationSeconds":  14.758,
+                         "frame":  "frames/slide-22.png",
+                         "audio":  "audio/slide-22.wav",
+                         "clip":  "clips/slide-22.mp4"
+                     },
+                     {
+                         "slide":  23,
+                         "title":  "Cozinha industrial",
+                         "durationSeconds":  16.804,
+                         "frame":  "frames/slide-23.png",
+                         "audio":  "audio/slide-23.wav",
+                         "clip":  "clips/slide-23.mp4"
+                     },
+                     {
+                         "slide":  24,
+                         "title":  "Receita cobre tudo",
+                         "durationSeconds":  14.877,
+                         "frame":  "frames/slide-24.png",
+                         "audio":  "audio/slide-24.wav",
+                         "clip":  "clips/slide-24.mp4"
+                     },
+                     {
+                         "slide":  25,
+                         "title":  "Oficina de garagem",
+                         "durationSeconds":  18.7,
+                         "frame":  "frames/slide-25.png",
+                         "audio":  "audio/slide-25.wav",
+                         "clip":  "clips/slide-25.mp4"
+                     },
+                     {
+                         "slide":  26,
+                         "title":  "Como chamar o chef",
+                         "durationSeconds":  16.91,
+                         "frame":  "frames/slide-26.png",
+                         "audio":  "audio/slide-26.wav",
+                         "clip":  "clips/slide-26.mp4"
+                     },
+                     {
+                         "slide":  27,
+                         "title":  "Mesma receita, outra embalagem",
+                         "durationSeconds":  15.463,
+                         "frame":  "frames/slide-27.png",
+                         "audio":  "audio/slide-27.wav",
+                         "clip":  "clips/slide-27.mp4"
+                     },
+                     {
+                         "slide":  28,
+                         "title":  "Local nÃ£o vence tudo",
+                         "durationSeconds":  15.032,
+                         "frame":  "frames/slide-28.png",
+                         "audio":  "audio/slide-28.wav",
+                         "clip":  "clips/slide-28.mp4"
+                     },
+                     {
+                         "slide":  29,
+                         "title":  "Privado, previsÃ­vel, presente",
+                         "durationSeconds":  17.197,
+                         "frame":  "frames/slide-29.png",
+                         "audio":  "audio/slide-29.wav",
+                         "clip":  "clips/slide-29.mp4"
+                     },
+                     {
+                         "slide":  30,
+                         "title":  "Use os dois",
+                         "durationSeconds":  17.263,
+                         "frame":  "frames/slide-30.png",
+                         "audio":  "audio/slide-30.wav",
+                         "clip":  "clips/slide-30.mp4"
+                     },
+                     {
+                         "slide":  31,
+                         "title":  "Compre bancada",
+                         "durationSeconds":  16.019,
+                         "frame":  "frames/slide-31.png",
+                         "audio":  "audio/slide-31.wav",
+                         "clip":  "clips/slide-31.mp4"
+                     }
+                 ]
+}

@@ -1,0 +1,296 @@
+1
+00:00:00,000 --> 00:00:08,000
+Nesta aula, vamos entender IA local com uma metÃ¡fora simples: uma cozinha de restaurante.
+
+2
+00:00:08,000 --> 00:00:14,000
+A GPU Ã© o chef, mas a VRAM Ã© a bancada.
+
+3
+00:00:14,000 --> 00:00:20,000
+E, para agentes locais, essa bancada decide quase tudo.
+
+4
+00:00:20,000 --> 00:00:27,000
+Comece pela ideia principal: para IA local, espaÃ§o vem antes de velocidade.
+
+5
+00:00:27,000 --> 00:00:36,000
+NÃ£o adianta ter mÃ£os muito rÃ¡pidas se o chef nÃ£o tem bancada suficiente para trabalhar.
+
+6
+00:00:36,000 --> 00:00:40,000
+O computador vira uma cyber-cozinha.
+
+7
+00:00:40,000 --> 00:00:43,000
+A GPU Ã© o chef.
+
+8
+00:00:43,000 --> 00:00:46,000
+A VRAM Ã© a bancada.
+
+9
+00:00:46,000 --> 00:00:51,000
+A RAM Ã© o depÃ³sito nos fundos.
+
+10
+00:00:51,000 --> 00:00:58,000
+E o SSD Ã© a despensa onde as receitas ficam guardadas.
+
+11
+00:00:58,000 --> 00:01:06,000
+Muita gente monta uma mÃ¡quina de IA como se estivesse montando um PC gamer.
+
+12
+00:01:06,000 --> 00:01:10,000
+SÃ³ olha velocidade, potÃªncia e nome da placa.
+
+13
+00:01:10,000 --> 00:01:18,000
+Mas, em IA local, a bancada pode importar mais que a velocidade das mÃ£os.
+
+14
+00:01:18,000 --> 00:01:24,000
+Um modelo de IA Ã© como uma receita gigante.
+
+15
+00:01:24,000 --> 00:01:32,000
+Quando vocÃª vÃª 7B, 14B ou 32B, estÃ¡ olhando para bilhÃµes de pequenas instruÃ§Ãµes.
+
+16
+00:01:32,000 --> 00:01:39,000
+Quanto maior a receita, mais espaÃ§o ela ocupa na bancada.
+
+17
+00:01:39,000 --> 00:01:45,000
+Quando o modelo inteiro cabe na VRAM, o chef trabalha sem desperdiÃ§ar movimento.
+
+18
+00:01:45,000 --> 00:01:53,000
+A receita, o contexto e os cÃ¡lculos ficam no espaÃ§o rÃ¡pido da placa de vÃ­deo.
+
+19
+00:01:53,000 --> 00:02:01,000
+Quando a receita nÃ£o cabe, o chef precisa correr atÃ© o depÃ³sito.
+
+20
+00:02:01,000 --> 00:02:05,000
+Esse depÃ³sito Ã© a RAM do computador.
+
+21
+00:02:05,000 --> 00:02:12,000
+Ela ajuda, mas Ã© muito mais lenta que a VRAM.
+
+22
+00:02:12,000 --> 00:02:19,000
+Na prÃ¡tica, a resposta pode sair de fluida para quase inutilizÃ¡vel.
+
+23
+00:02:19,000 --> 00:02:29,000
+A queda de velocidade nÃ£o Ã© um detalhe tÃ©cnico, Ã© algo que vocÃª sente na conversa.
+
+24
+00:02:29,000 --> 00:02:37,000
+A quantizaÃ§Ã£o em 4-bit Ã© como escrever a mesma receita em taquigrafia.
+
+25
+00:02:37,000 --> 00:02:45,000
+Ela ocupa menos bancada, perde um pouco de detalhe, mas permite rodar modelos maiores.
+
+26
+00:02:45,000 --> 00:03:06,000
+Como regra mental, pense assim: 7B cabe em uma bancada pequena, 14B jÃ¡ pede mais folga, 32B precisa de uma cozinha sÃ©ria, e 70B comeÃ§a a entrar no territÃ³rio industrial.
+
+27
+00:03:06,000 --> 00:03:10,000
+O contexto da conversa tambÃ©m ocupa espaÃ§o.
+
+28
+00:03:10,000 --> 00:03:16,000
+Quanto mais longa a conversa, mais louÃ§a aparece na bancada.
+
+29
+00:03:16,000 --> 00:03:22,000
+Por isso um modelo pode comeÃ§ar rÃ¡pido e ficar lento depois.
+
+30
+00:03:22,000 --> 00:03:33,000
+A pergunta central nÃ£o Ã© qual CPU comprar primeiro, nem qual placa parece mais impressionante em jogos.
+
+31
+00:03:33,000 --> 00:03:39,000
+A pergunta certa Ã©: quanta VRAM eu tenho para trabalhar?
+
+32
+00:03:39,000 --> 00:03:44,000
+VRAM manda, mas o resto da cozinha ainda importa.
+
+33
+00:03:44,000 --> 00:03:54,000
+CPU decente, RAM suficiente, SSD grande, fonte boa e airflow ajudam a manter o sistema estÃ¡vel.
+
+34
+00:03:54,000 --> 00:04:01,000
+No tier inicial, 12 a 16 gigabytes de VRAM jÃ¡ permitem trabalho real.
+
+35
+00:04:01,000 --> 00:04:08,000
+Modelos 7B e 8B rodam bem, e 14B pode funcionar com alguns limites.
+
+36
+00:04:08,000 --> 00:04:14,000
+A armadilha comum Ã© comprar a versÃ£o de 8 gigabytes.
+
+37
+00:04:14,000 --> 00:04:22,000
+Ela pode parecer suficiente no papel, mas modelo mais conversa enchem a bancada rÃ¡pido.
+
+38
+00:04:22,000 --> 00:04:28,000
+A RAM do sistema Ã© o depÃ³sito nos fundos.
+
+39
+00:04:28,000 --> 00:04:36,000
+Ela nÃ£o substitui a bancada, mas dÃ¡ margem quando alguma coisa transborda.
+
+40
+00:04:36,000 --> 00:04:38,000
+O SSD Ã© a despensa.
+
+41
+00:04:38,000 --> 00:04:43,000
+Ele guarda os modelos antes de serem carregados.
+
+42
+00:04:43,000 --> 00:04:50,000
+Depois que a receita sobe para a bancada, quem manda Ã© a VRAM.
+
+43
+00:04:50,000 --> 00:04:55,000
+No Mac, a memÃ³ria unificada muda a metÃ¡fora.
+
+44
+00:04:55,000 --> 00:05:07,000
+Em vez de uma bancada da GPU e um depÃ³sito separado, existe uma bancada compartilhada por CPU e GPU.
+
+45
+00:05:07,000 --> 00:05:14,000
+Um PC com Nvidia tende a vencer em velocidade bruta.
+
+46
+00:05:14,000 --> 00:05:20,000
+Um Mac pode vencer em simplicidade, silÃªncio e eficiÃªncia.
+
+47
+00:05:20,000 --> 00:05:25,000
+NÃ£o Ã© guerra de plataforma, Ã© troca consciente.
+
+48
+00:05:25,000 --> 00:05:33,000
+No tier intermediÃ¡rio, 24 gigabytes de VRAM mudam a categoria de uso.
+
+49
+00:05:33,000 --> 00:05:42,000
+Agentes com loops, documentos maiores e modelos 32B quantizados comeÃ§am a fazer mais sentido.
+
+50
+00:05:42,000 --> 00:05:46,000
+O salto nÃ£o Ã© sÃ³ nÃºmero.
+
+51
+00:05:46,000 --> 00:06:00,000
+Com 24 gigabytes, a bancada deixa de ser apenas suficiente e passa a ser confortÃ¡vel para trabalhos locais mais sÃ©rios.
+
+52
+00:06:00,000 --> 00:06:08,000
+Modelos 32B trazem mais capacidade de raciocÃ­nio, mas tambÃ©m pedem mais espaÃ§o.
+
+53
+00:06:08,000 --> 00:06:14,000
+Aqui, VRAM, contexto e formato do modelo precisam conversar bem.
+
+54
+00:06:14,000 --> 00:06:22,000
+O topo da linha sÃ³ vale quando o seu fluxo realmente exige.
+
+55
+00:06:22,000 --> 00:06:31,000
+Cadeias longas de agentes, tarefas complexas e experimentos maiores podem justificar a cozinha industrial.
+
+56
+00:06:31,000 --> 00:06:38,000
+Modelos 70B sÃ£o como receitas que cobrem a bancada inteira.
+
+57
+00:06:38,000 --> 00:06:46,000
+DÃ¡ para experimentar com compressÃ£o pesada, mas a folga para conversa fica pequena.
+
+58
+00:06:46,000 --> 00:06:52,000
+O Raspberry Pi Ã© uma oficina de garagem.
+
+59
+00:06:52,000 --> 00:07:05,000
+Ele Ã© Ã³timo para experimentos, automaÃ§Ã£o leve e borda, mas nÃ£o Ã© a cozinha principal para LLMs grandes.
+
+60
+00:07:05,000 --> 00:07:12,000
+No software, Ollama e LM Studio sÃ£o formas de chamar o chef.
+
+61
+00:07:12,000 --> 00:07:17,000
+Um privilegia linha de comando, o outro interface visual.
+
+62
+00:07:17,000 --> 00:07:22,000
+Ambos ajudam a baixar e servir modelos locais.
+
+63
+00:07:22,000 --> 00:07:29,000
+GGUF, AWQ e MLX sÃ£o embalagens diferentes para receitas parecidas.
+
+64
+00:07:29,000 --> 00:07:37,000
+O formato certo depende do player: Mac, Nvidia, ou outro ambiente.
+
+65
+00:07:37,000 --> 00:07:41,000
+IA local nÃ£o substitui cloud em tudo.
+
+66
+00:07:41,000 --> 00:07:46,000
+Modelos de fronteira ainda vencem em raciocÃ­nio pesado.
+
+67
+00:07:46,000 --> 00:07:52,000
+O ponto Ã© usar cada ferramenta onde ela brilha.
+
+68
+00:07:52,000 --> 00:07:58,000
+Local AI brilha em privacidade, custo previsÃ­vel e disponibilidade.
+
+69
+00:07:58,000 --> 00:08:09,000
+Seus dados ficam na mÃ¡quina, nÃ£o existe medidor de token por conversa, e o modelo funciona mesmo offline.
+
+70
+00:08:09,000 --> 00:08:12,000
+A melhor arquitetura Ã© hÃ­brida.
+
+71
+00:08:12,000 --> 00:08:18,000
+Local para o trabalho diÃ¡rio, cloud para o peso mÃ¡ximo.
+
+72
+00:08:18,000 --> 00:08:27,000
+Ã‰ como ter academia em casa e ainda usar uma academia completa quando precisa.
+
+73
+00:08:27,000 --> 00:08:32,000
+Resumo final: compre bancada, nÃ£o sÃ³ mÃ£os rÃ¡pidas.
+
+74
+00:08:32,000 --> 00:08:43,000
+VRAM define o que cabe, por quanto tempo cabe, e quando a conversa comeÃ§a a engasgar.
+

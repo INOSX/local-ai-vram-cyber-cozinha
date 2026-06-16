@@ -1,0 +1,157 @@
+[
+  {
+    "slide": 1,
+    "title": "VRAM é a bancada da cozinha",
+    "narration": "Nesta aula, vamos entender IA local com uma metáfora simples: uma cozinha de restaurante. A GPU é o chef, mas a VRAM é a bancada. E, para agentes locais, essa bancada decide quase tudo."
+  },
+  {
+    "slide": 2,
+    "title": "VRAM é bancada",
+    "narration": "Comece pela ideia principal: para IA local, espaço vem antes de velocidade. Não adianta ter mãos muito rápidas se o chef não tem bancada suficiente para trabalhar."
+  },
+  {
+    "slide": 3,
+    "title": "Cada peça tem função",
+    "narration": "O computador vira uma cyber-cozinha. A GPU é o chef. A VRAM é a bancada. A RAM é o depósito nos fundos. E o SSD é a despensa onde as receitas ficam guardadas."
+  },
+  {
+    "slide": 4,
+    "title": "Mãos rápidas não bastam",
+    "narration": "Muita gente monta uma máquina de IA como se estivesse montando um PC gamer. Só olha velocidade, potência e nome da placa. Mas, em IA local, a bancada pode importar mais que a velocidade das mãos."
+  },
+  {
+    "slide": 5,
+    "title": "Receitas ficam enormes",
+    "narration": "Um modelo de IA é como uma receita gigante. Quando você vê 7B, 14B ou 32B, está olhando para bilhões de pequenas instruções. Quanto maior a receita, mais espaço ela ocupa na bancada."
+  },
+  {
+    "slide": 6,
+    "title": "Tudo flui na bancada",
+    "narration": "Quando o modelo inteiro cabe na VRAM, o chef trabalha sem desperdiçar movimento. A receita, o contexto e os cálculos ficam no espaço rápido da placa de vídeo."
+  },
+  {
+    "slide": 7,
+    "title": "O chef corre ao depósito",
+    "narration": "Quando a receita não cabe, o chef precisa correr até o depósito. Esse depósito é a RAM do computador. Ela ajuda, mas é muito mais lenta que a VRAM."
+  },
+  {
+    "slide": 8,
+    "title": "Tokens despencam",
+    "narration": "Na prática, a resposta pode sair de fluida para quase inutilizável. A queda de velocidade não é um detalhe técnico, é algo que você sente na conversa."
+  },
+  {
+    "slide": 9,
+    "title": "4-bit é taquigrafia",
+    "narration": "A quantização em 4-bit é como escrever a mesma receita em taquigrafia. Ela ocupa menos bancada, perde um pouco de detalhe, mas permite rodar modelos maiores."
+  },
+  {
+    "slide": 10,
+    "title": "Quanto ocupa?",
+    "narration": "Como regra mental, pense assim: 7B cabe em uma bancada pequena, 14B já pede mais folga, 32B precisa de uma cozinha séria, e 70B começa a entrar no território industrial."
+  },
+  {
+    "slide": 11,
+    "title": "Conversa vira louça",
+    "narration": "O contexto da conversa também ocupa espaço. Quanto mais longa a conversa, mais louça aparece na bancada. Por isso um modelo pode começar rápido e ficar lento depois."
+  },
+  {
+    "slide": 12,
+    "title": "Qual o tamanho da bancada?",
+    "narration": "A pergunta central não é qual CPU comprar primeiro, nem qual placa parece mais impressionante em jogos. A pergunta certa é: quanta VRAM eu tenho para trabalhar?"
+  },
+  {
+    "slide": 13,
+    "title": "Compre a cozinha inteira",
+    "narration": "VRAM manda, mas o resto da cozinha ainda importa. CPU decente, RAM suficiente, SSD grande, fonte boa e airflow ajudam a manter o sistema estável."
+  },
+  {
+    "slide": 14,
+    "title": "Bancada honesta",
+    "narration": "No tier inicial, 12 a 16 gigabytes de VRAM já permitem trabalho real. Modelos 7B e 8B rodam bem, e 14B pode funcionar com alguns limites."
+  },
+  {
+    "slide": 15,
+    "title": "8 GB enche rápido",
+    "narration": "A armadilha comum é comprar a versão de 8 gigabytes. Ela pode parecer suficiente no papel, mas modelo mais conversa enchem a bancada rápido."
+  },
+  {
+    "slide": 16,
+    "title": "Depósito precisa existir",
+    "narration": "A RAM do sistema é o depósito nos fundos. Ela não substitui a bancada, mas dá margem quando alguma coisa transborda."
+  },
+  {
+    "slide": 17,
+    "title": "Despensa guarda receitas",
+    "narration": "O SSD é a despensa. Ele guarda os modelos antes de serem carregados. Depois que a receita sobe para a bancada, quem manda é a VRAM."
+  },
+  {
+    "slide": 18,
+    "title": "Uma bancada compartilhada",
+    "narration": "No Mac, a memória unificada muda a metáfora. Em vez de uma bancada da GPU e um depósito separado, existe uma bancada compartilhada por CPU e GPU."
+  },
+  {
+    "slide": 19,
+    "title": "Simplicidade também vale",
+    "narration": "Um PC com Nvidia tende a vencer em velocidade bruta. Um Mac pode vencer em simplicidade, silêncio e eficiência. Não é guerra de plataforma, é troca consciente."
+  },
+  {
+    "slide": 20,
+    "title": "Cozinha séria",
+    "narration": "No tier intermediário, 24 gigabytes de VRAM mudam a categoria de uso. Agentes com loops, documentos maiores e modelos 32B quantizados começam a fazer mais sentido."
+  },
+  {
+    "slide": 21,
+    "title": "24 GB muda tudo",
+    "narration": "O salto não é só número. Com 24 gigabytes, a bancada deixa de ser apenas suficiente e passa a ser confortável para trabalhos locais mais sérios."
+  },
+  {
+    "slide": 22,
+    "title": "32B entra no jogo",
+    "narration": "Modelos 32B trazem mais capacidade de raciocínio, mas também pedem mais espaço. Aqui, VRAM, contexto e formato do modelo precisam conversar bem."
+  },
+  {
+    "slide": 23,
+    "title": "Cozinha industrial",
+    "narration": "O topo da linha só vale quando o seu fluxo realmente exige. Cadeias longas de agentes, tarefas complexas e experimentos maiores podem justificar a cozinha industrial."
+  },
+  {
+    "slide": 24,
+    "title": "Receita cobre tudo",
+    "narration": "Modelos 70B são como receitas que cobrem a bancada inteira. Dá para experimentar com compressão pesada, mas a folga para conversa fica pequena."
+  },
+  {
+    "slide": 25,
+    "title": "Oficina de garagem",
+    "narration": "O Raspberry Pi é uma oficina de garagem. Ele é ótimo para experimentos, automação leve e borda, mas não é a cozinha principal para LLMs grandes."
+  },
+  {
+    "slide": 26,
+    "title": "Como chamar o chef",
+    "narration": "No software, Ollama e LM Studio são formas de chamar o chef. Um privilegia linha de comando, o outro interface visual. Ambos ajudam a baixar e servir modelos locais."
+  },
+  {
+    "slide": 27,
+    "title": "Mesma receita, outra embalagem",
+    "narration": "GGUF, AWQ e MLX são embalagens diferentes para receitas parecidas. O formato certo depende do player: Mac, Nvidia, ou outro ambiente."
+  },
+  {
+    "slide": 28,
+    "title": "Local não vence tudo",
+    "narration": "IA local não substitui cloud em tudo. Modelos de fronteira ainda vencem em raciocínio pesado. O ponto é usar cada ferramenta onde ela brilha."
+  },
+  {
+    "slide": 29,
+    "title": "Privado, previsível, presente",
+    "narration": "Local AI brilha em privacidade, custo previsível e disponibilidade. Seus dados ficam na máquina, não existe medidor de token por conversa, e o modelo funciona mesmo offline."
+  },
+  {
+    "slide": 30,
+    "title": "Use os dois",
+    "narration": "A melhor arquitetura é híbrida. Local para o trabalho diário, cloud para o peso máximo. É como ter academia em casa e ainda usar uma academia completa quando precisa."
+  },
+  {
+    "slide": 31,
+    "title": "Compre bancada",
+    "narration": "Resumo final: compre bancada, não só mãos rápidas. VRAM define o que cabe, por quanto tempo cabe, e quando a conversa começa a engasgar."
+  }
+]

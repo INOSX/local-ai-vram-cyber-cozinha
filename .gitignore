@@ -1,0 +1,6 @@
+video/audio/
+video/clips/
+video/frames/
+video/temp/
+.playwright-cli/
+*.tmp
